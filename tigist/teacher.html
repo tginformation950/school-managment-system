@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Teacher </title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #eef2f3;
+}
+
+.container {
+  display: flex;
+  height: 100vh;
+}
+
+
+.sidebar {
+  width: 220px;
+  background: #1e2a38;
+  color: white;
+  padding: 20px;
+}
+
+.sidebar h2 {
+  text-align: center;
+}
+
+.sidebar button {
+  width: 100%;
+  margin: 10px 0;
+  padding: 10px;
+  background: #2f435a;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.sidebar button:hover {
+  background: #4a6b8a;
+}
+
+.content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px gray;
+}
+
+input, select {
+  width: 95%;
+  padding: 8px;
+  margin: 8px 0;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: blue;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: darkblue;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+th, td {
+  border: 1px solid gray;
+  padding: 8px;
+}
+
+th {
+  background: #333;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="sidebar">
+    <h2>Teacher Panel</h2>
+    <button onclick="show('result')">Results</button>
+    <button onclick="show('attendance')">Attendance</button>
+  </div>
+  <div class="content">
+    <div id="result" class="card">
+      <h2>Add Student Result</h2>
+
+      <input type="text" id="name" placeholder="Student Name">
+      <input type="text" id="class" placeholder="Class (1-8)">
+
+      <select id="section"></select>
+
+      <input type="number" id="quiz" placeholder="Quiz">
+      <input type="number" id="mid" placeholder="Mid">
+      <input type="number" id="final" placeholder="Final">
+
+      <button onclick="addResult()">Save Result</button>
+
+      <h3>Result Table</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Class</th>
+            <th>Section</th>
+            <th>Total</th>
+            <th>Rank</th>
+          </tr>
+        </thead>
+        <tbody id="resultTable"></tbody>
+      </table>
+    </div>
+
+    <div id="attendance" class="card" style="display:none;">
+      <h2>Attendance</h2>
+
+      <input type="text" id="attName" placeholder="Student Name">
+      <input type="text" id="attClass" placeholder="Class">
+
+      <select id="attSection"></select>
+
+      <select id="status">
+        <option value="present">Present</option>
+        <option value="absent">Absent</option>
+      </select>
+
+      <button onclick="addAttendance()">Save Attendance</button>
+
+      <h3>Attendance Report</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Class</th>
+            <th>Section</th>
+            <th>Present</th>
+            <th>Absent</th>
+          </tr>
+        </thead>
+        <tbody id="attTable"></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+function show(id) {
+  document.getElementById("result").style.display = "none";
+  document.getElementById("attendance").style.display = "none";
+  document.getElementById(id).style.display = "block";
+}
+function loadSections(id) {
+  let sel = document.getElementById(id);
+  for (let i = 65; i <= 90; i++) {
+    let opt = document.createElement("option");
+    opt.value = String.fromCharCode(i);
+    opt.text = String.fromCharCode(i);
+    sel.appendChild(opt);
+  }
+}
+
+loadSections("section");
+loadSections("attSection");
+
+let results = JSON.parse(localStorage.getItem("results")) || [];
+let attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+
+updateResults();
+updateAttendance();
+
+function addResult() {
+
+  let data = {
+    name: document.getElementById("name").value,
+    class: document.getElementById("class").value,
+    section: document.getElementById("section").value,
+    quiz: Number(document.getElementById("quiz").value),
+    mid: Number(document.getElementById("mid").value),
+    final: Number(document.getElementById("final").value)
+  };
+
+  data.total = data.quiz + data.mid + data.final;
+
+  results.push(data);
+  localStorage.setItem("results", JSON.stringify(results));
+
+  updateResults();
+}
+
+function updateResults() {
+
+  let table = document.getElementById("resultTable");
+  table.innerHTML = "";
+
+  let groups = {};
+
+  results.forEach(r => {
+    let key = r.class + "-" + r.section;
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(r);
+  });
+
+  Object.values(groups).forEach(group => {
+
+    group.sort((a, b) => b.total - a.total);
+
+    group.forEach((s, i) => {
+      s.rank = i + 1;
+
+      table.innerHTML += `
+        <tr>
+          <td>${s.name}</td>
+          <td>${s.class}</td>
+          <td>${s.section}</td>
+          <td>${s.total}</td>
+          <td>${s.rank}</td>
+        </tr>
+      `;
+    });
+  });
+}
+
+
+function addAttendance() {
+
+  let data = {
+    name: document.getElementById("attName").value,
+    class: document.getElementById("attClass").value,
+    section: document.getElementById("attSection").value,
+    status: document.getElementById("status").value,
+    date: new Date().toISOString().split("T")[0]
+  };
+
+  attendance.push(data);
+  localStorage.setItem("attendance", JSON.stringify(attendance));
+
+  updateAttendance();
+}
+
+
+function updateAttendance() {
+
+  let table = document.getElementById("attTable");
+  table.innerHTML = "";
+
+  let grouped = {};
+
+  attendance.forEach(a => {
+
+    let key = a.date + "-" + a.class + "-" + a.section;
+
+    if (!grouped[key]) {
+      grouped[key] = {
+        date: a.date,
+        class: a.class,
+        section: a.section,
+        present: 0,
+        absent: 0
+      };
+    }
+
+    if (a.status === "present") grouped[key].present++;
+    else grouped[key].absent++;
+  });
+
+  Object.values(grouped).forEach(r => {
+    table.innerHTML += `
+      <tr>
+        <td>${r.date}</td>
+        <td>${r.class}</td>
+        <td>${r.section}</td>
+        <td>${r.present}</td>
+        <td>${r.absent}</td>
+      </tr>
+    `;
+  });
+}
+
+</script>
+
+</body>
+</html>

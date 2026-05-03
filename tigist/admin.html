@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Teacher School System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial;
+}
+
+body {
+    display: flex;
+    background: turquoise;
+}
+
+.sidebar {
+    width: 220px;
+    background:white;
+    color: palevioletred;
+    padding: 20px;
+    height: 100vh;
+}
+
+.sidebar h2 {
+    margin-bottom: 20px;
+}
+
+.sidebar a {
+    display: block;
+    color: blue;
+    text-decoration: none;
+    padding: 10px;
+    margin: 5px 0;
+    background: whitesmoke;
+    border-radius: 5px;
+}
+
+.main {
+    flex: 1;
+    padding: 20px;
+}
+
+.header {
+    background:yellowgreen;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.form-box {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+input, select, button {
+    padding: 10px;
+    margin: 5px;
+}
+
+button {
+    background: white;
+    color: black;
+    border: none;
+    cursor: pointer;
+}
+
+table {
+    width: 100%;
+    background: white;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+}
+
+th {
+    background: blueviolet;
+    color: goldenrod;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Teacher Panel</h2>
+    <a href="#">Dashboard</a>
+    <a href="#">Students</a>
+    <a href="#">Grades</a>
+</div>
+
+<div class="main">
+
+    <div class="header">
+        <h2>Grades 1–8 Teacher System</h2>
+        <p>Teacher can manage students and marks</p>
+    </div>
+
+    <div class="form-box">
+
+        <input type="text" id="name" placeholder="Student Name">
+
+        <select id="grade">
+            <option>Grade 1</option>
+            <option>Grade 2</option>
+            <option>Grade 3</option>
+            <option>Grade 4</option>
+            <option>Grade 5</option>
+            <option>Grade 6</option>
+            <option>Grade 7</option>
+            <option>Grade 8</option>
+        </select>
+
+        <select id="course">
+            <option>Math</option>
+            <option>English</option>
+            <option>Science</option>
+            <option>Social Studies</option>
+        </select>
+
+        <input type="number" id="score" placeholder="Score /100">
+
+        <button onclick="addStudent()">Add Student</button>
+    </div>
+
+    <!-- TABLE -->
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Grade</th>
+                <th>Course</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="table"></tbody>
+    </table>
+
+</div>
+
+<script>
+
+let students = JSON.parse(localStorage.getItem("students")) || [];
+
+window.onload = function () {
+    renderTable();
+};
+
+function addStudent() {
+
+    let name = document.getElementById("name").value;
+    let grade = document.getElementById("grade").value;
+    let course = document.getElementById("course").value;
+    let score = document.getElementById("score").value;
+
+    if (!name || !score) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    let student = {
+        name,
+        grade,
+        course,
+        score,
+        status: score >= 50 ? "Pass ✅" : "Fail ❌"
+    };
+
+    students.push(student);
+    localStorage.setItem("students", JSON.stringify(students));
+
+    renderTable();
+
+    document.getElementById("name").value = "";
+    document.getElementById("score").value = "";
+}
+
+function deleteStudent(index) {
+    students.splice(index, 1);
+    localStorage.setItem("students", JSON.stringify(students));
+    renderTable();
+}
+
+function renderTable() {
+    let table = document.getElementById("table");
+    table.innerHTML = "";
+
+    students.forEach((s, index) => {
+        table.innerHTML += `
+            <tr>
+                <td>${s.name}</td>
+                <td>${s.grade}</td>
+                <td>${s.course}</td>
+                <td>${s.score}</td>
+                <td>${s.status}</td>
+                <td><button onclick="deleteStudent(${index})">Delete</button></td>
+            </tr>
+        `;
+    });
+}
+
+</script>
+
+</body>
+</html>  

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>School Management System</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+}
+
+.header {
+    background: linear-gradient(90deg, yellowgreen, green);
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+
+.logo {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin-top: 10px;
+    border: 3px solid white;
+}
+
+.container {
+    text-align: center;
+    padding: 40px;
+}
+.card {
+    background: white;
+    padding: 20px;
+    margin: 20px auto;
+    width: 350px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+button {
+    padding: 12px 20px;
+    margin: 10px;
+    width: 200px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    color: white;
+    transition: 0.3s;
+}
+
+.student {
+    background: royalblue;
+}
+
+.teacher {
+    background: orange;
+}
+
+.admin {
+    background: crimson;
+}
+
+button:hover {
+    transform: scale(1.05);
+    opacity: 0.9;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+    <h1> School Management System</h1>
+    <p>Grades 1 – 8 Learning Platform</p>
+
+    <img class="logo" src="" alt="School Logo">
+</div>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Welcome to this system</h2>
+        <p>Select your role to continue</p>
+    </div>
+
+    <button class="student" onclick="goPage('register.html')">Student</button>
+    <br>
+    <button class="teacher" onclick="goPage('teacher.html')">Teacher</button>
+    <br>
+    <button class="admin" onclick="goPage('admin.html')">Admin</button>
+
+</div>
+
+<script>
+function goPage(page) {
+    window.location.href = page;
+}
+</script>
+
+</body>
+</html>
